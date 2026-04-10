@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Gases - Air Liquide Chile</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        // Icon component wrapper for Lucide
+        const Icon = ({ name, size = 20, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={className}></i>;
+        };
+
+        const GASES_DATA = [
+            { id: 1, name: 'Oxígeno', symbol: 'O₂', category: 'Industrial', description: 'Gas incoloro, inodoro e insípido, esencial para la combustión y procesos de oxidación.', applications: ['Siderurgia', 'Corte y soldadura', 'Tratamiento de aguas', 'Fabricación de vidrio'], color: 'bg-blue-500' },
+            { id: 2, name: 'Nitrógeno', symbol: 'N₂', category: 'Industrial', description: 'Gas inerte utilizado principalmente para purga, inertización y aplicaciones criogénicas.', applications: ['Preservación de alimentos', 'Electrónica', 'Inflado de neumáticos', 'Criogenia'], color: 'bg-indigo-600' },
+            { id: 3, name: 'Argón', symbol: 'Ar', category: 'Industrial', description: 'Gas noble inerte utilizado para proteger soldaduras de la atmósfera.', applications: ['Soldadura TIG/MIG', 'Iluminación', 'Aislamiento térmico', 'Fabricación de acero'], color: 'bg-purple-500' },
+            { id: 4, name: 'Dióxido de Carbono', symbol: 'CO₂', category: 'Industrial', description: 'Gas versátil utilizado en la industria de bebidas y procesos de refrigeración.', applications: ['Carbonatación de bebidas', 'Hielo seco', 'Neutralización de pH', 'Extinción de incendios'], color: 'bg-gray-600' },
+            { id: 5, name: 'Hidrógeno', symbol: 'H₂', category: 'Industrial', description: 'El elemento más ligero, utilizado como combustible limpio y agente reductor.', applications: ['Refinerías', 'Hidrogenación de grasas', 'Propulsión', 'Tratamiento térmico'], color: 'bg-sky-400' },
+            { id: 6, name: 'Oxígeno Medicinal', symbol: 'O₂ (Med)', category: 'Salud', description: 'Garantiza la oxigenación adecuada de pacientes en entornos hospitalarios y domiciliarios.', applications: ['Oxigenoterapia', 'Soporte vital', 'Nebulizaciones', 'Anestesia'], color: 'bg-emerald-500' },
+            { id: 7, name: 'Protóxido de Nitrógeno', symbol: 'N₂O', category: 'Salud', description: 'Conocido como gas de la risa, utilizado por sus propiedades analgésicas y anestésicas.', applications: ['Odontología', 'Cirugía menor', 'Analgesia obstétrica'], color: 'bg-teal-500' },
+            { id: 8, name: 'Helio', symbol: 'He', category: 'Especialidades', description: 'Gas noble con el punto de ebullición más bajo, vital para resonancias magnéticas.', applications: ['Resonancia Magnética (MRI)', 'Detección de fugas', 'Globos aerostáticos', 'Soldadura especial'], color: 'bg-amber-500' },
+            { id: 9, name: 'Acetileno', symbol: 'C₂H₂', category: 'Industrial', description: 'Gas combustible de alta temperatura para procesos de oxicorte.', applications: ['Soldadura autógena', 'Oxicorte', 'Tratamientos térmicos'], color: 'bg-red-600' },
+            { id: 10, name: 'Mezclas ALPHAGAZ', symbol: 'Mix', category: 'Especialidades', description: 'Gases de alta pureza y mezclas de precisión para laboratorios analíticos.', applications: ['Cromatografía', 'Espectrometría', 'Calibración de sensores', 'Investigación'], color: 'bg-rose-500' }
+        ];
+
+        const CONTACT_EMAIL = "franco.avila@airliquide.com";
+
+        const App = () => {
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('Todos');
+            const [selectedGas, setSelectedGas] = useState(null);
+
+            const categories = ['Todos', 'Industrial', 'Salud', 'Especialidades'];
+
+            const filteredGases = useMemo(() => {
+                return GASES_DATA.filter(gas => {
+                    const matchesSearch = gas.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                         gas.symbol.toLowerCase().includes(searchTerm.toLowerCase());
+                    const matchesCategory = selectedCategory === 'Todos' || gas.category === selectedCategory;
+                    return matchesSearch && matchesCategory;
+                });
+            }, [searchTerm, selectedCategory]);
+
+            const handleQuote = (gasName) => {
+                const subject = encodeURIComponent(`Cotización de Gas: ${gasName}`);
+                const body = encodeURIComponent(`Hola Franco,\n\nMe gustaría solicitar una cotización para el producto: ${gasName}.\n\nPor favor, envíeme información sobre formatos disponibles y precios.\n\nSaludos cordiales.`);
+                const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${CONTACT_EMAIL}&su=${subject}&body=${body}`;
+                window.open(gmailUrl, '_blank');
+            };
+
+            return (
+                <div className="min-h-screen">
+                    <nav className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex justify-between items-center h-16">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                                        <Icon name="wind" className="text-white" size={20} />
+                                    </div>
+                                    <span className="font-bold text-xl tracking-tight text-blue-900">Air Liquide <span className="text-blue-500">Chile</span></span>
+                                </div>
+                                <div className="hidden md:flex items-center gap-4 text-sm text-slate-600">
+                                    <button onClick={() => handleQuote('Información General')} className="flex items-center gap-1 hover:text-blue-600 transition-colors font-medium">
+                                        <Icon name="mail" size={16} /> Contactar a Franco Ávila
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </nav>
+
+                    <header className="bg-blue-900 text-white py-12 px-4">
+                        <div className="max-w-4xl mx-auto text-center">
+                            <h1 className="text-3xl md:text-4xl font-extrabold mb-4">Catálogo de Gases y Soluciones</h1>
+                            <p className="text-blue-100 text-lg mb-8">Explora nuestra gama de gases puros y mezclas para cada sector chileno.</p>
+                            <div className="relative max-w-xl mx-auto">
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                                    <Icon name="search" size={20} />
+                                </span>
+                                <input
+                                    type="text"
+                                    placeholder="Buscar por nombre o fórmula (ej: O2)..."
+                                    className="w-full pl-12 pr-4 py-4 rounded-2xl border-none focus:ring-4 focus:ring-blue-400 text-slate-900 shadow-2xl"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-7xl mx-auto px-4 py-8">
+                        <div className="flex flex-wrap gap-2 mb-8 justify-center">
+                            {categories.map(cat => (
+                                <button
+                                    key={cat}
+                                    onClick={() => setSelectedCategory(cat)}
+                                    className={`px-6 py-2 rounded-full text-sm font-semibold transition-all shadow-sm ${
+                                        selectedCategory === cat ? 'bg-blue-600 text-white shadow-blue-200 scale-105' : 'bg-white text-slate-600 hover:bg-slate-100'
+                                    }`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {filteredGases.map(gas => (
+                                <div key={gas.id} onClick={() => setSelectedGas(gas)} className="group bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl transition-all cursor-pointer overflow-hidden flex flex-col h-full">
+                                    <div className={`h-2 ${gas.color}`}></div>
+                                    <div className="p-6 flex flex-col flex-1">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <span className={`text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-wider ${
+                                                gas.category === 'Industrial' ? 'bg-blue-50 text-blue-600' : gas.category === 'Salud' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+                                            }`}>
+                                                {gas.category}
+                                            </span>
+                                            <span className="font-mono font-bold text-slate-300 group-hover:text-blue-400 transition-colors">{gas.symbol}</span>
+                                        </div>
+                                        <h3 className="text-xl font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">{gas.name}</h3>
+                                        <p className="text-slate-500 text-sm line-clamp-2 mb-4 flex-1">{gas.description}</p>
+                                        <div className="flex items-center text-blue-600 font-semibold text-sm mt-auto">
+                                            Ver detalles <Icon name="chevron-right" size={16} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </main>
+
+                    {selectedGas && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                            <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative border border-white/20">
+                                <button onClick={() => setSelectedGas(null)} className="absolute top-4 right-4 p-2 bg-black/5 hover:bg-black/10 rounded-full transition-colors z-10">
+                                    <Icon name="x" size={24} className="text-slate-600" />
+                                </button>
+                                <div className={`h-32 ${selectedGas.color} flex items-end p-8 relative overflow-hidden`}>
+                                    <h2 className="text-3xl font-black text-white drop-shadow-md relative z-10">
+                                        {selectedGas.name} <span className="opacity-70 text-2xl ml-2">{selectedGas.symbol}</span>
+                                    </h2>
+                                </div>
+                                <div className="p-8">
+                                    <div className="mb-8">
+                                        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                            <Icon name="info" size={14} /> Descripción
+                                        </h4>
+                                        <p className="text-slate-700 leading-relaxed text-lg font-medium">{selectedGas.description}</p>
+                                    </div>
+                                    <div className="grid md:grid-cols-2 gap-8">
+                                        <div>
+                                            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                                <Icon name="factory" size={14} /> Aplicaciones
+                                            </h4>
+                                            <ul className="space-y-2">
+                                                {selectedGas.applications.map((app, i) => (
+                                                    <li key={i} className="flex items-center gap-3 text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 shadow-sm text-sm">
+                                                        <div className={`w-2 h-2 rounded-full shrink-0 ${selectedGas.color}`}></div>
+                                                        {app}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                        <div className="space-y-6">
+                                            <div className="bg-blue-50 p-6 rounded-2xl border border-blue-100">
+                                                <h4 className="text-blue-900 font-bold mb-2 flex items-center gap-2">
+                                                    <Icon name="beaker" size={18} /> Calidad
+                                                </h4>
+                                                <p className="text-blue-800 text-sm">Normativas internacionales de seguridad y pureza garantizadas.</p>
+                                            </div>
+                                            <button onClick={() => handleQuote(selectedGas.name)} className="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95 group">
+                                                <Icon name="mail" size={18} className="group-hover:animate-bounce" /> Cotizar vía Gmail
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <footer className="bg-white border-t border-slate-200 py-12 px-4 mt-12">
+                        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-center md:justify-start gap-2">
+                                    <Icon name="wind" className="text-blue-600" size={24} />
+                                    <div className="font-bold text-xl text-blue-900">Air Liquide Chile</div>
+                                </div>
+                                <p className="text-slate-500 text-sm max-w-xs mx-auto md:mx-0">Líder en gases, tecnologías y servicios para la Industria y la Salud.</p>
+                            </div>
+                            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                                <span className="block font-bold text-slate-800 mb-3 uppercase tracking-wider text-xs">Contacto Directo</span>
+                                <p className="text-sm font-bold text-blue-900 mb-2">Franco Ávila</p>
+                                <button onClick={() => handleQuote('Consulta Directa')} className="text-blue-600 hover:text-blue-800 text-sm font-semibold flex items-center gap-2 justify-center md:justify-start">
+                                    <Icon name="mail" size={16} /> {CONTACT_EMAIL}
+                                </button>
+                            </div>
+                            <div className="text-sm text-slate-500">
+                                <span className="block font-bold text-slate-800 mb-4 uppercase text-xs">Sectores</span>
+                                <ul><li>Minería • Alimentos • Salud • Energía</li></ul>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
